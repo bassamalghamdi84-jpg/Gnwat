@@ -2,237 +2,367 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ALMOGHANI LIVE | مشغل الأفلام</title>
-<style>
-:root {
-  --bg:#0b1017;
-  --panel:#151d28;
-  --green:#18b879;
-  --gold:#c5a15a;
-  --text:#f4f7fb;
-  --muted:#9baabd;
-}
-*{box-sizing:border-box}
-body{
- margin:0;
- min-height:100vh;
- background:radial-gradient(ellipse at 80% 0%,#17352f,transparent 40%),var(--bg);
- color:var(--text);
- font-family:Tahoma,Arial,sans-serif;
-}
-header{
- height:75px;
- display:flex;
- align-items:center;
- justify-content:space-between;
- padding:0 6%;
- border-bottom:1px solid #ffffff15;
-}
-.brand{font-weight:bold;font-size:19px}
-.brand span{color:var(--green)}
-.tag{color:var(--muted);font-size:12px}
-main{max-width:1000px;margin:55px auto;padding:20px}
-.intro{text-align:center;margin-bottom:30px}
-.intro h1{font-size:35px;margin:12px}
-.intro p{color:var(--muted);font-size:14px}
-.player{
- background:#05080c;
- border:1px solid #344151;
- border-radius:20px;
- overflow:hidden;
- box-shadow:0 20px 60px #0008;
-}
-.screen{
- aspect-ratio:16/9;
- display:grid;
- place-items:center;
- position:relative;
- background:#05080c;
-}
-video{
- width:100%;
- height:100%;
- object-fit:contain;
- display:none;
- background:black;
-}
-.placeholder{text-align:center;color:var(--muted)}
-.placeholder strong{display:block;color:white;margin-top:15px}
-.controls{padding:22px;background:var(--panel)}
-label{display:block;margin-bottom:12px;font-weight:bold}
-.urlrow{display:flex;gap:10px}
-input{
- flex:1;min-width:0;
- background:#0b1119;
- border:1px solid #344253;
- border-radius:12px;
- padding:15px;
- color:white;
- direction:ltr;
- text-align:left;
- outline:none;
-}
-input:focus{border-color:var(--green)}
-button{
- border:0;border-radius:11px;
- padding:13px 22px;
- background:var(--green);
- color:#04150e;
- font-weight:bold;
- cursor:pointer;
-}
-.secondary{background:#253242;color:white}
-.actions{display:flex;gap:10px;margin-top:12px}
-.actions button{font-size:12px}
-.status{color:var(--muted);font-size:12px;margin-top:15px;line-height:1.8}
-footer{text-align:center;color:var(--muted);padding:30px;font-size:11px}
-@media(max-width:600px){
- header{padding:0 16px}
- main{margin:30px auto;padding:12px}
- .intro h1{font-size:27px}
- .urlrow{flex-direction:column}
- .actions{flex-wrap:wrap}
- .screen{aspect-ratio:16/10}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ALMOGHANI LIVE | مشغل الأفلام</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #080d0b;
+      color: #fff;
+      font-family: Tahoma, Arial, sans-serif;
+      padding: 25px 15px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 850px;
+      margin: 35px auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .logo {
+      color: #16c784;
+      font-size: 27px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      color: #89958f;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .player-box {
+      background: #111a15;
+      border: 1px solid #263b2e;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 15px 50px #0008;
+    }
+
+    .video-area {
+      background: #000;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      object-fit: contain;
+    }
+
+    .content {
+      padding: 22px;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin-bottom: 17px;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      border-radius: 10px;
+      border: 1px solid #34483b;
+      background: #080f0b;
+      color: white;
+      outline: none;
+      direction: ltr;
+      text-align: left;
+      font-size: 14px;
+      margin-bottom: 13px;
+    }
+
+    input:focus {
+      border-color: #16c784;
+    }
+
+    button {
+      border: 0;
+      padding: 13px 18px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      transition: .2s;
+    }
+
+    button:active {
+      transform: scale(.97);
+    }
+
+    .primary {
+      width: 100%;
+      background: #16c784;
+      color: #06130c;
+    }
+
+    .secondary {
+      background: #26372d;
+      color: #e8f5ed;
+    }
+
+    .external {
+      background: #b8924a;
+      color: #111;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 15px;
+    }
+
+    .actions button {
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .status {
+      margin-top: 17px;
+      padding: 13px;
+      border-radius: 9px;
+      background: #0b130e;
+      color: #a8b8ad;
+      font-size: 13px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .footer {
+      text-align: center;
+      color: #66746b;
+      font-size: 12px;
+      margin-top: 25px;
+    }
+
+    @media (max-width: 500px) {
+      .container {
+        margin-top: 15px;
+      }
+
+      .content {
+        padding: 16px;
+      }
+
+      .actions button {
+        min-width: 100%;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<header>
- <div class="brand">ALMOGHANI <span>LIVE</span></div>
- <div class="tag">MOVIE PLAYER</div>
-</header>
+  <main class="container">
 
-<main>
- <section class="intro">
-  <div style="color:#18b879;font-size:12px">YOUR PRIVATE CINEMA</div>
-  <h1>شاهد فيلمك مباشرة</h1>
-  <p>ضع رابط الفيلم واضغط تشغيل</p>
- </section>
+    <header>
+      <div class="logo">ALMOGHANI LIVE</div>
+      <div class="subtitle">مشغل الأفلام والمسلسلات</div>
+    </header>
 
- <section class="player">
-  <div class="screen">
-   <div class="placeholder" id="placeholder">
-    <div style="font-size:55px">▶</div>
-    <strong>الفيلم جاهز للعرض</strong>
-    <p>أدخل رابط الفيلم للبدء</p>
-   </div>
-   <video id="video" controls playsinline></video>
-  </div>
+    <section class="player-box">
 
-  <div class="controls">
-   <label>رابط الفيلم</label>
-   <div class="urlrow">
-    <input id="movieUrl" type="url"
-     placeholder="https://example.com/movie.mp4">
-    <button onclick="playMovie()">تشغيل الفيلم</button>
-   </div>
+      <div class="video-area">
+        <video
+          id="video"
+          controls
+          playsinline
+          webkit-playsinline
+          preload="metadata">
+        </video>
+      </div>
 
-   <div class="actions">
-    <button class="secondary" onclick="clearMovie()">مسح الرابط</button>
-    <button class="secondary" onclick="fullScreen()">ملء الشاشة</button>
-   </div>
+      <div class="content">
 
-   <div class="status" id="status">
-    يدعم روابط MP4 و M3U8 المباشرة.
-   </div>
-  </div>
- </section>
-</main>
+        <h2>🎬 تشغيل فيلم</h2>
 
-<footer>ALMOGHANI LIVE © 2026</footer>
+        <input
+          type="url"
+          id="movieUrl"
+          placeholder="ضع رابط الفيلم هنا..."
+          autocomplete="off">
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-<script>
-const video = document.getElementById("video");
-const input = document.getElementById("movieUrl");
-const placeholder = document.getElementById("placeholder");
-const statusBox = document.getElementById("status");
+        <button class="primary" onclick="playMovie()">
+          ▶ تشغيل الفيلم
+        </button>
 
-let hls = null;
+        <div class="actions">
 
-function playMovie(){
- const url = input.value.trim();
+          <button class="secondary" onclick="clearMovie()">
+            مسح الرابط
+          </button>
 
- if(!url){
-  statusBox.textContent = "أدخل رابط الفيلم أولاً";
-  return;
- }
+          <button class="secondary" onclick="fullScreen()">
+            ⛶ ملء الشاشة
+          </button>
 
- try{
-  const parsed = new URL(url);
-  if(!["http:","https:"].includes(parsed.protocol))
-   throw new Error();
- }catch{
-  statusBox.textContent = "الرابط غير صحيح";
-  return;
- }
+          <button class="external" onclick="openExternal()">
+            🌐 فتح في المتصفح
+          </button>
 
- if(hls){
-  hls.destroy();
-  hls = null;
- }
+        </div>
 
- video.pause();
- video.removeAttribute("src");
- video.load();
+        <div class="status" id="status">
+          أدخل رابط الفيلم واضغط تشغيل.
+        </div>
 
- placeholder.style.display = "none";
- video.style.display = "block";
+      </div>
+    </section>
 
- const isHls = /\.m3u8($|\?)/i.test(url);
+    <div class="footer">
+      ALMOGHANI LIVE © 2026
+    </div>
 
- if(isHls && video.canPlayType("application/vnd.apple.mpegurl")){
-  video.src = url;
- }else if(isHls && window.Hls && Hls.isSupported()){
-  hls = new Hls();
-  hls.loadSource(url);
-  hls.attachMedia(video);
- }else{
-  video.src = url;
- }
+  </main>
 
- video.play().catch(()=>{
-  statusBox.textContent =
-   "اضغط زر التشغيل داخل مشغل الفيديو.";
- });
+  <script>
+    const video = document.getElementById("video");
+    const movieUrl = document.getElementById("movieUrl");
+    const statusBox = document.getElementById("status");
 
- statusBox.textContent = "تم تحميل رابط الفيلم.";
-}
+    let hls = null;
+    let currentUrl = "";
 
-function clearMovie(){
- if(hls){
-  hls.destroy();
-  hls = null;
- }
- video.pause();
- video.removeAttribute("src");
- video.load();
- video.style.display = "none";
- placeholder.style.display = "block";
- input.value = "";
- statusBox.textContent = "تم مسح الرابط.";
-}
+    function setStatus(message) {
+      statusBox.textContent = message;
+    }
 
-function fullScreen(){
- if(video.requestFullscreen){
-  video.requestFullscreen();
- }else if(video.webkitEnterFullscreen){
-  video.webkitEnterFullscreen();
- }
-}
+    function destroyPlayer() {
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
 
-input.addEventListener("keydown",e=>{
- if(e.key==="Enter") playMovie();
-});
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    }
 
-video.addEventListener("error",()=>{
- statusBox.textContent =
- "تعذر التشغيل. تحقق من الرابط أو دعم السيرفر للمتصفح.";
-});
-</script>
+    function playMovie() {
+      const url = movieUrl.value.trim();
+
+      if (!url) {
+        setStatus("الرجاء إدخال رابط الفيلم أولاً.");
+        return;
+      }
+
+      try {
+        const parsed = new URL(url);
+
+        if (!["http:", "https:"].includes(parsed.protocol)) {
+          setStatus("الرابط غير صالح.");
+          return;
+        }
+      } catch {
+        setStatus("تأكد من صحة رابط الفيلم.");
+        return;
+      }
+
+      destroyPlayer();
+      currentUrl = url;
+
+      setStatus("جاري محاولة تشغيل الفيلم...");
+
+      const isHls = /\.m3u8($|\?)/i.test(url);
+
+      if (isHls && window.Hls && Hls.isSupported()) {
+        hls = new Hls();
+
+        hls.loadSource(url);
+        hls.attachMedia(video);
+
+        hls.on(Hls.Events.MANIFEST_PARSED, function () {
+          video.play().catch(() => {
+            setStatus("اضغط زر التشغيل داخل مشغل الفيديو.");
+          });
+        });
+
+        hls.on(Hls.Events.ERROR, function (event, data) {
+          if (data.fatal) {
+            setStatus(
+              "تعذّر تشغيل البث داخل الموقع. جرّب فتح الرابط في المتصفح."
+            );
+          }
+        });
+
+      } else {
+        video.src = url;
+
+        video.load();
+
+        video.play().catch(() => {
+          setStatus(
+            "تعذّر بدء التشغيل تلقائياً. اضغط تشغيل أو افتح الرابط في المتصفح."
+          );
+        });
+      }
+    }
+
+    function openExternal() {
+      const url = movieUrl.value.trim() || currentUrl;
+
+      if (!url) {
+        setStatus("أدخل رابط الفيلم أولاً.");
+        return;
+      }
+
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function clearMovie() {
+      destroyPlayer();
+      movieUrl.value = "";
+      currentUrl = "";
+      setStatus("تم مسح الرابط. أدخل رابطاً جديداً.");
+    }
+
+    function fullScreen() {
+      if (video.requestFullscreen) {
+        video.requestFullscreen();
+      } else if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+      } else {
+        setStatus("ملء الشاشة غير مدعوم في هذا المتصفح.");
+      }
+    }
+
+    video.addEventListener("error", function () {
+      setStatus(
+        "تعذّر تشغيل الفيلم داخل الموقع. جرّب زر فتح في المتصفح."
+      );
+    });
+
+    video.addEventListener("playing", function () {
+      setStatus("الفيلم يعمل الآن داخل الموقع.");
+    });
+
+    video.addEventListener("waiting", function () {
+      setStatus("جاري تحميل الفيلم...");
+    });
+  </script>
 
 </body>
 </html>
